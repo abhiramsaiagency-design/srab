@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Business Phone Scraper</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+      padding: 28px 24px;
+      border-bottom: 1px solid #1e40af33;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #38bdf8;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: #94a3b8;
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 32px 20px;
+    }
+
+    .card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: 1fr; }
+      header h1 { font-size: 1.5rem; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input, select {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px #38bdf820;
+    }
+
+    select option { background: #1e293b; }
+
+    .count-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .count-row input[type="range"] {
+      flex: 1;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+
+    .count-badge {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #38bdf8;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: white;
+      width: 100%;
+      font-size: 1rem;
+    }
+
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-success {
+      background: #16a34a;
+      color: white;
+      padding: 10px 20px;
+      font-size: 0.88rem;
+    }
+
+    .btn-success:hover { background: #15803d; }
+
+    .status-bar {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.88rem;
+      color: #94a3b8;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #334155;
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .progress-bar-wrap {
+      background: #0f172a;
+      border-radius: 999px;
+      height: 8px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #2563eb);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .badge {
+      background: #0ea5e920;
+      color: #38bdf8;
+      border: 1px solid #0ea5e940;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 16px;
+      border-radius: 10px;
+      border: 1px solid #334155;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    thead {
+      background: #0f172a;
+    }
+
+    th {
+      padding: 12px 14px;
+      text-align: left;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #334155;
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #1e293b;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: #1e293b50; }
+
+    .phone {
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: #4ade80;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .biz-name { font-weight: 600; color: #e2e8f0; }
+    .address { color: #94a3b8; font-size: 0.83rem; }
+    .rating { color: #fbbf24; }
+    .row-num { color: #475569; font-size: 0.8rem; width: 36px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: #475569;
+    }
+
+    .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
+    .api-help {
+      background: #172033;
+      border: 1px solid #1d4ed840;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.83rem;
+      color: #93c5fd;
+      line-height: 1.6;
+    }
+
+    .api-help a { color: #60a5fa; }
+    .api-help code {
+      background: #0f172a;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+    }
+
+    .error-msg {
+      background: #450a0a;
+      border: 1px solid #b91c1c40;
+      color: #fca5a5;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      margin-top: 10px;
+    }
+
+    #resultSection { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>📞 Business Phone Scraper</h1>
+  <p>Find local businesses <strong>without websites</strong> — get their phone numbers instantly</p>
+</header>
+
+<div class="container">
+
+  <!-- Search Form -->
+  <div class="card">
+    <h2>🔍 Search Settings</h2>
+    <form id="searchForm">
+      <div class="form-grid">
+
+        <div class="form-group">
+          <label>Business Type</label>
+          <select name="business_type" id="businessType" required>
+            <option value="">— Select type —</option>
+            {% for btype in business_types %}
+            <option value="{{ btype }}">{{ btype }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Location</label>
+          <input type="text" name="location" id="location" placeholder="e.g. Miami FL, New York, Chicago" required />
+        </div>
+
+        <div class="form-group full">
+          <label>Number of Phone Numbers to Collect: <span id="countLabel" style="color:#38bdf8">50</span></label>
+          <div class="count-row">
+            <input type="range" id="countRange" min="5" max="200" step="5" value="50" />
+            <div class="count-badge" id="countBadge">50</div>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label>Google Maps API Key</label>
+          <input type="password" name="api_key" id="apiKey" placeholder="AIza..." />
+          <div class="api-help" style="margin-top:8px">
+            Need an API key? <a href="https://developers.google.com/maps/documentation/places/web-service/get-api-key" target="_blank">Get one here</a>.
+            Enable <code>Places API</code>. Or set <code>GOOGLE_MAPS_API_KEY</code> in your <code>.env</code> file to avoid entering it each time.
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <button type="submit" class="btn btn-primary" id="searchBtn">
+            <span id="btnIcon">🚀</span>
+            <span id="btnText">Start Scraping</span>
+          </button>
+        </div>
+
+      </div>
+    </form>
+
+    <div id="statusBar" class="status-bar" style="margin-top:16px; display:none">
+      <div class="spinner" id="spinner"></div>
+      <span id="statusText">Initializing...</span>
+    </div>
+
+    <div class="progress-bar-wrap" id="progressWrap" style="display:none">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <div class="error-msg" id="errorMsg" style="display:none"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card" id="resultSection">
+    <div class="results-header">
+      <h2>📋 Results <span class="badge" id="resultCount">0 found</span></h2>
+      <button class="btn btn-success" id="downloadBtn" onclick="downloadCSV()" style="display:none">
+        ⬇️ Download CSV
+      </button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Business Name</th>
+            <th>Phone Number</th>
+            <th>Address</th>
+            <th>Rating</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="icon">🔍</div>
+                <div>Results will appear here as they are found...</div>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const countRange = document.getElementById('countRange');
+  const countLabel = document.getElementById('countLabel');
+  const countBadge = document.getElementById('countBadge');
+
+  countRange.addEventListener('input', () => {
+    countLabel.textContent = countRange.value;
+    countBadge.textContent = countRange.value;
+  });
+
+  let allResults = [];
+  let currentBusinessType = '';
+  let currentLocation = '';
+  let eventSource = null;
+
+  document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    startScraping();
+  });
+
+  function startScraping() {
+    if (eventSource) { eventSource.close(); }
+
+    const apiKey = document.getElementById('apiKey').value.trim();
+    const businessType = document.getElementById('businessType').value;
+    const location = document.getElementById('location').value.trim();
+    const count = countRange.value;
+
+    if (!businessType || !location) {
+      showError('Please select a business type and enter a location.');
+      return;
+    }
+
+    currentBusinessType = businessType;
+    currentLocation = location;
+    allResults = [];
+
+    // Reset UI
+    document.getElementById('searchBtn').disabled = true;
+    document.getElementById('btnText').textContent = 'Scraping...';
+    document.getElementById('btnIcon').textContent = '⏳';
+    document.getElementById('statusBar').style.display = 'flex';
+    document.getElementById('progressWrap').style.display = 'block';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('errorMsg').style.display = 'none';
+    document.getElementById('resultSection').style.display = 'block';
+    document.getElementById('downloadBtn').style.display = 'none';
+    document.getElementById('resultCount').textContent = '0 found';
+    document.getElementById('resultsBody').innerHTML = `
+      <tr><td colspan="5">
+        <div class="empty-state">
+          <div class="spinner" style="margin:0 auto 12px; width:32px; height:32px"></div>
+          <div>Searching Google Maps...</div>
+        </div>
+      </td></tr>`;
+
+    const params = new URLSearchParams({ api_key: apiKey, business_type: businessType, location, count });
+    eventSource = new EventSource(`/scrape-stream?${params}`);
+
+    eventSource.onmessage = (e) => {
+      const msg = JSON.parse(e.data);
+      handleMessage(msg, parseInt(count));
+    };
+
+    eventSource.onerror = () => {
+      stopScraping();
+      showError('Connection error. Please try again.');
+    };
+  }
+
+  function handleMessage(msg, targetCount) {
+    if (msg.type === 'status' || msg.type === 'checking') {
+      document.getElementById('statusText').textContent = msg.message;
+    }
+
+    if (msg.type === 'result') {
+      allResults.push(msg.data);
+      const pct = Math.min(100, Math.round((msg.count / targetCount) * 100));
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('resultCount').textContent = `${msg.count} found`;
+      document.getElementById('statusText').textContent = `Found ${msg.count} of ${targetCount} phone numbers...`;
+      appendRow(msg.data, msg.count);
+    }
+
+    if (msg.type === 'error') {
+      showError(msg.message);
+      stopScraping();
+    }
+
+    if (msg.type === 'done') {
+      document.getElementById('statusText').textContent = `Done! Found ${msg.total_found} businesses without websites.`;
+      document.getElementById('spinner').style.display = 'none';
+      document.getElementById('progressFill').style.width = '100%';
+      if (allResults.length > 0) {
+        document.getElementById('downloadBtn').style.display = 'inline-flex';
+      }
+      stopScraping();
+    }
+  }
+
+  function appendRow(biz, rowNum) {
+    const tbody = document.getElementById('resultsBody');
+    if (rowNum === 1) {
+      tbody.innerHTML = '';
+    }
+    const rating = biz.rating ? `⭐ ${biz.rating}` : '—';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="row-num">${rowNum}</td>
+      <td class="biz-name">${escHtml(biz.name)}</td>
+      <td class="phone">${escHtml(biz.phone)}</td>
+      <td class="address">${escHtml(biz.address)}</td>
+      <td class="rating">${rating}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  function stopScraping() {
+    if (eventSource) { eventSource.close(); eventSource = null; }
+    document.getElementById('searchBtn').disabled = false;
+    document.getElementById('btnText').textContent = 'Start Scraping';
+    document.getElementById('btnIcon').textContent = '🚀';
+  }
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = '⚠️ ' + msg;
+    el.style.display = 'block';
+  }
+
+  async function downloadCSV() {
+    const resp = await fetch('/download-csv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        results: allResults,
+        business_type: currentBusinessType,
+        location: currentLocation,
+      }),
+    });
+    const blob = await resp.blob();
+    const cd = resp.headers.get('Content-Disposition') || '';
+    const match = cd.match(/filename=(.+)/);
+    const filename = match ? match[1] : 'results.csv';
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function escHtml(str) {
+    return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+</script>
+
+</body>
+</html>
